@@ -1,0 +1,38 @@
+name: CI (fork)
+
+# Lives only on the personal fork's main branch, so it never reaches
+# bcollard/keycloak-cli through a pull request. Start it by hand and pick
+# the branch to test:
+#   gh workflow run fork-ci.yml --ref main -f ref=client-credentials-login
+# The job runs only in TheArchitect-94/keycloak-cli.
+
+on:
+  workflow_dispatch:
+    inputs:
+      ref:
+        description: Branch or commit to build and test
+        required: true
+        default: main
+
+jobs:
+  build:
+    if: github.repository == 'TheArchitect-94/keycloak-cli'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          ref: ${{ inputs.ref }}
+
+      - uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version-file: go.mod
+          cache: true
+
+      - name: Build
+        run: go build ./...
+
+      - name: Test
+        run: go test ./...
+
+      - name: Vet
+        run: go vet ./...
